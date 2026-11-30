@@ -2,12 +2,12 @@ import mongoose from "mongoose";
 
 const comentarioSchema = new  mongoose.Schema(
     {
-        bebidaId:{
+        bebida:{
             type:mongoose.Schema.Types.ObjectId,
             ref:"Bebida",
             required:[true,"A bebida é obrigatoria."],
         },
-        degustadorId:{
+        degustador:{
             type:mongoose.Schema.Types.ObjectId,
             ref:"Degustador",
             required:[true,"O degustador é obrigatorio."]

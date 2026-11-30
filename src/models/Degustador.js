@@ -47,5 +47,5 @@ const degustadorSchema = new mongoose.Schema(
     },
     {timestamps:true}
 )
-const Degustador = mongoose.model("Degustador",schemaDegustador)
+const Degustador = mongoose.model("Degustador",degustadorSchema)
 export default Degustador

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const schemaBebida = new mongoose.Schema(
+const  bebidaSchema = new mongoose.Schema(
     {
         nome:{type:String,
             required:[true,"o nome da bebida é obrigatório."],

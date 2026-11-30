@@ -1,14 +1,14 @@
 import mongoose from "mongoose";
 
-import * as UsuarioRepository from "./repositories/UsuarioRepository.js";
-import * as DegustadorRepository from "./repositories/DegustadorRepository.js";
-import * as BebidaRepository from "./repositories/BebidaRepository.js";
-import * as ComentarioRepository from "./repositories/ComentarioRepository.js";
+import UsuarioRepository from "./UsuarioRepository.js";
+import DegustadorRepository from "./DegustadorRepository.js";
+import {BebidaRepository} from "./BebidaRepository.js";
+import ComentarioRepository from "./ComentarioRepository.js";
 
-import Usuario from "./models/Usuario.js";
-import Degustador from "./models/Degustador.js";
-import Bebida from "./models/Bebida.js";
-import Comentario from "./models/Comentario.js";
+import Usuario from "../models/Usuario.js";
+import Degustador from "../models/Degustador.js";
+import Bebida from "../models/Bebida.js";
+import Comentario from "../models/Comentario.js";
 
 const mongoUri =
     process.env.MONGODB_URI ??
