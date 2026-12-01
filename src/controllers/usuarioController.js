@@ -24,7 +24,7 @@ export const usuarioController = {
       const usuario = await usuarioService.registrar(req.body);
       return res.status(201).send(usuario);
     } catch (erro) {
-      return res.status(erro.statusCode || 400).seq({ erro: erro.message });
+      return res.status(erro.statusCode || 400).send({ erro: erro.message });
     }
   },
 

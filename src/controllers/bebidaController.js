@@ -13,7 +13,7 @@ export const bebidaController = {
   async buscar(req, res) {
     try {
       const bebida = await bebidaService.buscarPorId(req.params.id);
-      return res.status(200).json(bebida);
+      return res.status(200).send(bebida);
     } catch (erro) {
       return res.status(erro.statusCode || 400).send({ erro: erro.message });
     }
