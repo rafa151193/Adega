@@ -1,13 +1,20 @@
-import * as DegustadorRepository from "../repositories/DegustadorRepository.js";
+import {
+  criarDegustador,
+  listarDegustadores,
+  buscarDegustadorPorId,
+  buscarDegustadorPorUsuarioId,
+  atualizarDegustador,
+  deletarDegustador,
+} from "../repositories/DegustadorRepository.js";
 import { buscarUsuarioPorId } from "../repositories/UsuarioRepository.js";
 
 export const degustadorService = {
   async listarTodos(filtros = {}) {
-    return await DegustadorRepository.find(filtros);
+    return listarDegustadores(filtros);
   },
 
-  async buscarPorId(id) {
-    const degustador = await DegustadorRepository.findById(id);
+  async buscarPorId(degustadorId) {
+    const degustador = await buscarDegustadorPorId(degustadorId);
     if (!degustador) {
       const erro = new Error("Degustador não encontrado.");
       erro.statusCode = 404;
@@ -16,41 +23,55 @@ export const degustadorService = {
     return degustador;
   },
 
-  async criar(dados) {
-    const usuarioExiste = await buscarUsuarioPorId(dados.usuario);
+  async criar(dadosDegustador) {
+    const usuarioId = dadosDegustador.usuarioId || dadosDegustador.usuario;
+
+    if (!usuarioId) {
+      const erro = new Error("O ID do usuário é obrigatório.");
+      erro.statusCode = 400;
+      throw erro;
+    }
+
+    const usuarioExiste = await buscarUsuarioPorId(usuarioId);
     if (!usuarioExiste) {
       const erro = new Error("O usuário associado não existe.");
       erro.statusCode = 404;
       throw erro;
     }
 
-    const jaEhDegustador = await DegustadorRepository.findByUsuarioId(dados.usuario);
+    const jaEhDegustador = await buscarDegustadorPorUsuarioId(usuarioId);
     if (jaEhDegustador) {
       const erro = new Error("Este usuário já possui perfil de degustador.");
       erro.statusCode = 400;
       throw erro;
     }
 
-    return await DegustadorRepository.create(dados);
+    return criarDegustador({
+      ...dadosDegustador,
+      usuarioId,
+    });
   },
 
-  async atualizar(id, dados) {
-    const atualizado = await DegustadorRepository.update(id, dados);
-    if (!atualizado) {
+  async atualizar(degustadorId, dadosAtualizados) {
+    const degustadorAtualizado = await atualizarDegustador(
+      degustadorId,
+      dadosAtualizados
+    );
+    if (!degustadorAtualizado) {
       const erro = new Error("Degustador não encontrado.");
       erro.statusCode = 404;
       throw erro;
     }
-    return atualizado;
+    return degustadorAtualizado;
   },
 
-  async remover(id) {
-    const removido = await DegustadorRepository.delete(id);
-    if (!removido) {
+  async remover(degustadorId) {
+    const degustadorRemovido = await deletarDegustador(degustadorId);
+    if (!degustadorRemovido) {
       const erro = new Error("Degustador não encontrado.");
       erro.statusCode = 404;
       throw erro;
     }
-    return removido;
+    return degustadorRemovido;
   },
 };

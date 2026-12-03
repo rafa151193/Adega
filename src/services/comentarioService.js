@@ -1,32 +1,46 @@
-import comentarioRepository from "../repositories/ComentarioRepository.js";
-import bebidaRepository from "../repositories/BebidaRepository.js";
-import * as DegustadorRepository from "../repositories/DegustadorRepository.js";
-import { buscarDegustadorPorID } from "../repositories/DegustadorRepository.js";
+import {
+  criarComentario,
+  listarComentarios,
+  listarComentariosPorBebida,
+  buscarComentarioPorId,
+  atualizarComentario,
+  deletarComentario,
+} from "../repositories/ComentarioRepository.js";
+import {
+  buscarBebidaPorId,
+  atualizarBebida,
+} from "../repositories/BebidaRepository.js";
+import { buscarDegustadorPorId } from "../repositories/DegustadorRepository.js";
 
 async function recalcularMediaBebida(bebidaId) {
-  const comentarios = await comentarioRepository.findByBebida(bebidaId);
+  const comentarios = await listarComentariosPorBebida(bebidaId);
   const totalAvaliacoes = comentarios.length;
 
-  const notaMedia =
+  const mediaNota =
     totalAvaliacoes === 0
       ? 0
       : Number(
           (
-            comentarios.reduce((acc, item) => acc + item.nota, 0) /
-            totalAvaliacoes
+            comentarios.reduce(
+              (somaNotas, comentarioItem) => somaNotas + Number(comentarioItem.nota),
+              0
+            ) / totalAvaliacoes
           ).toFixed(2)
         );
 
-  await bebidaRepository.update(bebidaId, { notaMedia, totalAvaliacoes });
+  await atualizarBebida(bebidaId, {
+    mediaNota,
+    totalAvaliacoes,
+  });
 }
 
 export const comentarioService = {
   async listar(filtros = {}) {
-    return await comentarioRepository.find(filtros);
+    return listarComentarios(filtros);
   },
 
-  async buscarPorId(id) {
-    const comentario = await comentarioRepository.findById(id);
+  async buscarPorId(comentarioId) {
+    const comentario = await buscarComentarioPorId(comentarioId);
     if (!comentario) {
       const erro = new Error("Comentário não encontrado.");
       erro.statusCode = 404;
@@ -35,56 +49,85 @@ export const comentarioService = {
     return comentario;
   },
 
-  async criar(dados) {
-    const bebida = await bebidaRepository.findById(dados.bebida);
+  async criar(dadosComentario) {
+    const bebida = await buscarBebidaPorId(dadosComentario.bebida);
     if (!bebida) {
       const erro = new Error("Bebida não encontrada.");
       erro.statusCode = 404;
       throw erro;
     }
 
-const degustador = await buscarDegustadorPorID(dados.degustador);
+    const degustador = await buscarDegustadorPorId(dadosComentario.degustador);
     if (!degustador) {
       const erro = new Error("Degustador não encontrado.");
       erro.statusCode = 404;
       throw erro;
     }
 
-    if (dados.nota < 0 || dados.nota > 10) {
+    if (
+      dadosComentario.nota === undefined ||
+      dadosComentario.nota < 0 ||
+      dadosComentario.nota > 10
+    ) {
       const erro = new Error("A nota deve estar entre 0 e 10.");
       erro.statusCode = 400;
       throw erro;
     }
 
-    const novoComentario = await comentarioRepository.create(dados);
-    await recalcularMediaBebida(dados.bebida);
+    const novoComentario = await criarComentario(dadosComentario);
+    await recalcularMediaBebida(dadosComentario.bebida);
     return novoComentario;
   },
 
-  async atualizar(id, dados) {
-    const existente = await comentarioRepository.findById(id);
-    if (!existente) {
+  async atualizar(comentarioId, dadosAtualizados) {
+    if (
+      dadosAtualizados.nota !== undefined &&
+      (dadosAtualizados.nota < 0 || dadosAtualizados.nota > 10)
+    ) {
+      const erro = new Error("A nota deve estar entre 0 e 10.");
+      erro.statusCode = 400;
+      throw erro;
+    }
+
+    const comentarioExistente = await buscarComentarioPorId(comentarioId);
+    if (!comentarioExistente) {
       const erro = new Error("Comentário não encontrado.");
       erro.statusCode = 404;
       throw erro;
     }
 
-    const atualizado = await comentarioRepository.update(id, dados);
-    await recalcularMediaBebida(existente.bebida._id);
-    return atualizado;
+    const bebidaId =
+      comentarioExistente.bebida?._id || comentarioExistente.bebida;
+
+    const comentarioAtualizado = await atualizarComentario(
+      comentarioId,
+      dadosAtualizados
+    );
+
+    if (bebidaId) {
+      await recalcularMediaBebida(bebidaId);
+    }
+
+    return comentarioAtualizado;
   },
 
-  async remover(id) {
-    const existente = await comentarioRepository.findById(id);
-    if (!existente) {
+  async remover(comentarioId) {
+    const comentarioExistente = await buscarComentarioPorId(comentarioId);
+    if (!comentarioExistente) {
       const erro = new Error("Comentário não encontrado.");
       erro.statusCode = 404;
       throw erro;
     }
 
-    await comentarioRepository.delete(id);
-    await recalcularMediaBebida(existente.bebida._id);
-    return existente;
+    const bebidaId =
+      comentarioExistente.bebida?._id || comentarioExistente.bebida;
+
+    await deletarComentario(comentarioId);
+
+    if (bebidaId) {
+      await recalcularMediaBebida(bebidaId);
+    }
+
+    return comentarioExistente;
   },
 };
-

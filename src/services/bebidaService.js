@@ -1,44 +1,62 @@
 import {
   criarBebida,
   listarBebidas,
-  buscarBebidasPorID,
+  buscarBebidaPorId,
   atualizarBebida,
   deletarBebida,
 } from "../repositories/BebidaRepository.js";
 
 export const bebidaService = {
-  // Implementa os filtros das regras de negócio:
-  // 1. Backlog (Aguardo, Lixo, Prateleira)
-  // 2. Classificação por nota (notaMinima) e possibilidades de drinks
-  // 3. Cupom de desconto (temDesconto) e combinação de comidas
   async listar(queryParams = {}) {
     const filtros = {};
+    const statusBacklog = queryParams.categoriaBacklog || queryParams.backlog;
 
-    if (queryParams.backlog) {
+    if (statusBacklog) {
       const statusValidos = ["Aguardo", "Lixo", "Prateleira"];
-      if (!statusValidos.includes(queryParams.backlog)) {
-        const erro = new Error("Status de backlog inválido. Use: Aguardo, Lixo ou Prateleira.");
+      if (!statusValidos.includes(statusBacklog)) {
+        const erro = new Error(
+          "Status de backlog inválido. Use: Aguardo, Lixo ou Prateleira."
+        );
         erro.statusCode = 400;
         throw erro;
       }
-      filtros.backlog = queryParams.backlog;
+      filtros.categoriaBacklog = statusBacklog;
     }
-  if (queryParams.notaMinima !== undefined) {
-      filtros.notaMedia = { $gte: Number(queryParams.notaMinima) };
+
+    if (queryParams.notaMinima !== undefined) {
+      const nota = Number(queryParams.notaMinima);
+      if (Number.isNaN(nota)) {
+        const erro = new Error("notaMinima deve ser um número válido.");
+        erro.statusCode = 400;
+        throw erro;
+      }
+      filtros.mediaNota = { $gte: nota };
     }
-    if (queryParams.temDesconto !== undefined) {
-      filtros.temDesconto = queryParams.temDesconto === "true";
+
+    const filtroDesconto = queryParams.emDesconto ?? queryParams.temDesconto;
+    if (filtroDesconto !== undefined) {
+      filtros.emDesconto = filtroDesconto === "true";
     }
+
     if (queryParams.drink) {
-      filtros.possibilidadesDrinks = { $regex: queryParams.drink, $options: "i" };
+      filtros.possibilidadesDrinks = {
+        $regex: queryParams.drink,
+        $options: "i",
+      };
     }
+
     if (queryParams.comida) {
-      filtros.combinacoesComidas = { $regex: queryParams.comida, $options: "i" };
+      filtros.combinacoesComidas = {
+        $regex: queryParams.comida,
+        $options: "i",
+      };
     }
-    return await bebidaRepository.find(filtros);
+
+    return listarBebidas(filtros);
   },
-async buscarPorId(id) {
-    const bebida = await bebidaRepository.findById(id);
+
+  async buscarPorId(bebidaId) {
+    const bebida = await buscarBebidaPorId(bebidaId);
     if (!bebida) {
       const erro = new Error("Bebida não encontrada.");
       erro.statusCode = 404;
@@ -46,30 +64,33 @@ async buscarPorId(id) {
     }
     return bebida;
   },
-  async criar(dados) {
-    if (!dados.nome || !dados.tipo) {
-      const erro = new Error("Nome e tipo da bebida são obrigatórios.");
+
+  async criar(dadosBebida) {
+    if (!dadosBebida.nome || !dadosBebida.tipo || dadosBebida.preco === undefined) {
+      const erro = new Error("Nome, tipo e preço da bebida são obrigatórios.");
       erro.statusCode = 400;
       throw erro;
     }
-    return await bebidaRepository.create(dados);
+    return criarBebida(dadosBebida);
   },
-  async atualizar(id, dados) {
-    const atualizada = await bebidaRepository.update(id, dados);
-    if (!atualizada) {
+
+  async atualizar(bebidaId, dadosAtualizados) {
+    const bebidaAtualizada = await atualizarBebida(bebidaId, dadosAtualizados);
+    if (!bebidaAtualizada) {
       const erro = new Error("Bebida não encontrada.");
       erro.statusCode = 404;
       throw erro;
     }
-    return atualizada;
+    return bebidaAtualizada;
   },
-  async remover(id) {
-    const removida = await bebidaRepository.delete(id);
-    if (!removida) {
+
+  async remover(bebidaId) {
+    const bebidaRemovida = await deletarBebida(bebidaId);
+    if (!bebidaRemovida) {
       const erro = new Error("Bebida não encontrada.");
       erro.statusCode = 404;
       throw erro;
     }
-    return removida;
+    return bebidaRemovida;
   },
 };

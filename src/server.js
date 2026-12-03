@@ -1,14 +1,19 @@
+import "dotenv/config";
 import connectDatabase from "./config/conexao.js";
-import { conectarBanco } from "./config/database.js";
-import aplicacaoServidor from "./app.js"; // ajuste para o caminho/nome real do seu app Express
+import app from "./app.js";
 
-const portaServidor = 3000;
+const portaServidor = process.env.PORT || 3000;
 
-aplicacaoServidor.listen(portaServidor, () => {
-    console.log(`Adega rodando na porta: ${portaServidor}`);
-});
+async function iniciarServidor() {
+  try {
+    await connectDatabase();
+    app.listen(portaServidor, () => {
+      console.log(`Adega rodando na porta: ${portaServidor}`);
+    });
+  } catch (erro) {
+    console.error("Erro ao iniciar o servidor:", erro.message);
+    process.exit(1);
+  }
+}
 
-
-
-
-
+iniciarServidor();

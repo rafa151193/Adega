@@ -12,11 +12,11 @@ import {
 
 export const usuarioService = {
   async listarTodos() {
-    return await listarUsuarios();
+    return listarUsuarios();
   },
 
-  async buscarPorId(id) {
-    const usuario = await buscarUsuarioPorId(id);
+  async buscarPorId(usuarioId) {
+    const usuario = await buscarUsuarioPorId(usuarioId);
     if (!usuario) {
       const erro = new Error("Usuário não encontrado.");
       erro.statusCode = 404;
@@ -54,52 +54,61 @@ export const usuarioService = {
   },
 
   async login({ email, senha }) {
+    if (!email || !senha) {
+      const erro = new Error("E-mail e senha são obrigatórios.");
+      erro.statusCode = 400;
+      throw erro;
+    }
+
     const usuario = await buscarUsuarioComSenhaPorEmail(email);
     if (!usuario) {
       const erro = new Error("Credenciais inválidas.");
-      erro.statusCode = 400;
+      erro.statusCode = 401;
       throw erro;
     }
 
     const senhaValida = await bcrypt.compare(senha, usuario.senha);
     if (!senhaValida) {
       const erro = new Error("Credenciais inválidas.");
-      erro.statusCode = 400;
+      erro.statusCode = 401;
       throw erro;
     }
 
     const token = jwt.sign(
-      { id: usuario._id },
+      { usuarioId: usuario._id },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_SECRET_IN || "1h" }
+      { expiresIn: process.env.JWT_EXPIRES_IN || "1h" }
     );
 
     return { token };
   },
 
-  async atualizar(id, dados) {
-    if (dados.senha) {
-      dados.senha = await bcrypt.hash(dados.senha, 10);
+  async atualizar(usuarioId, dadosUsuario) {
+    const dadosParaAtualizar = { ...dadosUsuario };
+
+    if (dadosParaAtualizar.senha) {
+      dadosParaAtualizar.senha = await bcrypt.hash(dadosParaAtualizar.senha, 10);
     }
 
-    const atualizado = await atualizarUsuario(id, dados);
-    if (!atualizado) {
+    const usuarioAtualizado = await atualizarUsuario(
+      usuarioId,
+      dadosParaAtualizar
+    );
+    if (!usuarioAtualizado) {
       const erro = new Error("Usuário não encontrado.");
       erro.statusCode = 404;
       throw erro;
     }
-
-    return atualizado;
+    return usuarioAtualizado;
   },
 
-  async remover(id) {
-    const removido = await deletarUsuario(id);
-    if (!removido) {
+  async remover(usuarioId) {
+    const usuarioRemovido = await deletarUsuario(usuarioId);
+    if (!usuarioRemovido) {
       const erro = new Error("Usuário não encontrado.");
       erro.statusCode = 404;
       throw erro;
     }
-
-    return removido;
+    return usuarioRemovido;
   },
 };
