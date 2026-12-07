@@ -12,6 +12,15 @@ export const usuarioController = {
 
   async buscar(req, res) {
     try {
+      const ehDono = req.params.id === req.usuario.id;
+      const ehAdmin = req.usuario.tipo === "admin";
+
+      if (!ehDono && !ehAdmin) {
+        return res.status(403).send({
+          erro: "Você só pode visualizar os dados da sua própria conta.",
+        });
+      }
+
       const usuario = await usuarioService.buscarPorId(req.params.id);
       return res.status(200).send(usuario);
     } catch (erro) {
@@ -19,27 +28,28 @@ export const usuarioController = {
     }
   },
 
-  async registrar(req, res) {
-    try {
-      const usuario = await usuarioService.registrar(req.body);
-      return res.status(201).send(usuario);
-    } catch (erro) {
-      return res.status(erro.statusCode || 400).send({ erro: erro.message });
-    }
-  },
-
-  async login(req, res) {
-    try {
-      const resultado = await usuarioService.login(req.body);
-      return res.status(200).send(resultado);
-    } catch (erro) {
-      return res.status(erro.statusCode || 400).send({ erro: erro.message });
-    }
-  },
-
   async atualizar(req, res) {
     try {
-      const usuario = await usuarioService.atualizar(req.params.id, req.body);
+      const ehDono = req.params.id === req.usuario.id;
+      const ehAdmin = req.usuario.tipo === "admin";
+
+      if (!ehDono && !ehAdmin) {
+        return res.status(403).send({
+          erro: "Você só pode editar a sua própria conta.",
+        });
+      }
+
+      const dadosAtualizados = { ...req.body };
+
+      if (!ehAdmin) {
+        delete dadosAtualizados.tipo;
+        delete dadosAtualizados.ativo;
+      }
+
+      const usuario = await usuarioService.atualizar(
+        req.params.id,
+        dadosAtualizados
+      );
       return res.status(200).send(usuario);
     } catch (erro) {
       return res.status(erro.statusCode || 400).send({ erro: erro.message });
@@ -48,6 +58,15 @@ export const usuarioController = {
 
   async remover(req, res) {
     try {
+      const ehDono = req.params.id === req.usuario.id;
+      const ehAdmin = req.usuario.tipo === "admin";
+
+      if (!ehDono && !ehAdmin) {
+        return res.status(403).send({
+          erro: "Você só pode remover a sua própria conta.",
+        });
+      }
+
       await usuarioService.remover(req.params.id);
       return res.status(200).send({ mensagem: "Usuário removido com sucesso." });
     } catch (erro) {

@@ -1,15 +1,13 @@
 import { Router } from "express";
 import { usuarioController } from "../controllers/usuarioController.js";
-import { autenticarToken } from "../middlewares/authMiddleware.js";
+import { autenticar } from "../middlewares/autenticar.js";
+import { somenteAdmin } from "../middlewares/somenteAdmin.js";
 
 const router = Router();
 
-router.post("/registrar", usuarioController.registrar);
-router.post("/login", usuarioController.login);
-
-router.get("/", autenticarToken, usuarioController.listar);
-router.get("/:id", autenticarToken, usuarioController.buscar);
-router.put("/:id", autenticarToken, usuarioController.atualizar);
-router.delete("/:id", autenticarToken, usuarioController.remover);
+router.get("/", autenticar, somenteAdmin, usuarioController.listar);
+router.get("/:id", autenticar, usuarioController.buscar);
+router.put("/:id", autenticar, usuarioController.atualizar);
+router.delete("/:id", autenticar, usuarioController.remover);
 
 export default router;
