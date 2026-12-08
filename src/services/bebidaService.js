@@ -65,17 +65,32 @@ export const bebidaService = {
     return bebida;
   },
 
-  async criar(dadosBebida) {
-    if (!dadosBebida.nome || !dadosBebida.tipo || dadosBebida.preco === undefined) {
-      const erro = new Error("Nome, tipo e preço da bebida são obrigatórios.");
+ async criar(dadosBebida) {
+    if (
+      !dadosBebida.nome ||
+      !dadosBebida.tipo ||
+      dadosBebida.preco === undefined
+    ) {
+      const erro = new Error(
+        "Nome, tipo e preço da bebida são obrigatórios."
+      );
       erro.statusCode = 400;
       throw erro;
     }
-    return criarBebida(dadosBebida);
+
+    const bebidaLimpa = { ...dadosBebida };
+    delete bebidaLimpa.mediaNota;
+    delete bebidaLimpa.totalAvaliacoes;
+
+    return criarBebida(bebidaLimpa);
   },
 
   async atualizar(bebidaId, dadosAtualizados) {
-    const bebidaAtualizada = await atualizarBebida(bebidaId, dadosAtualizados);
+    const dadosLimpos = { ...dadosAtualizados };
+    delete dadosLimpos.mediaNota;
+    delete dadosLimpos.totalAvaliacoes;
+
+    const bebidaAtualizada = await atualizarBebida(bebidaId, dadosLimpos);
     if (!bebidaAtualizada) {
       const erro = new Error("Bebida não encontrada.");
       erro.statusCode = 404;

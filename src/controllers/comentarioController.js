@@ -6,7 +6,7 @@ export const comentarioController = {
     try {
       const filtros = {};
       if (req.query.bebidaId) {
-        filtros.bebidaId = req.query.bebidaId;
+        filtros.bebida = req.query.bebidaId;
       }
       const comentarios = await comentarioService.listar(filtros);
       return res.status(200).send(comentarios);
@@ -35,9 +35,11 @@ export const comentarioController = {
 
       const dadosComentario = {
         ...req.body,
-        degustadorId: degustador._id,
+        degustador: degustador._id,
+        bebida: req.body.bebidaId || req.body.bebida,
       };
-      delete dadosComentario.degustador;
+      delete dadosComentario.degustadorId;
+      delete dadosComentario.bebidaId;
 
       const comentario = await comentarioService.criar(dadosComentario);
       return res.status(201).send(comentario);
@@ -54,8 +56,8 @@ export const comentarioController = {
       const degustadorLogado = await buscarDegustadorPorUsuarioId(req.usuario.id);
 
       const idAutorComentario =
-        comentarioExistente.degustadorId?._id?.toString() ||
-        comentarioExistente.degustadorId?.toString();
+        comentarioExistente.degustador?._id?.toString() ||
+        comentarioExistente.degustador?.toString();
 
       const ehDono =
         degustadorLogado &&
@@ -92,8 +94,8 @@ export const comentarioController = {
       const degustadorLogado = await buscarDegustadorPorUsuarioId(req.usuario.id);
 
       const idAutorComentario =
-        comentarioExistente.degustadorId?._id?.toString() ||
-        comentarioExistente.degustadorId?.toString();
+        comentarioExistente.degustador?._id?.toString() ||
+        comentarioExistente.degustador?.toString();
 
       const ehDono =
         degustadorLogado &&

@@ -43,7 +43,7 @@ export const usuarioService = {
     const novoUsuario = await criarUsuario({
       nome,
       email,
-      senha: senhaHash,
+      senhaHash,
     });
 
     return {
@@ -67,7 +67,8 @@ export const usuarioService = {
       throw erro;
     }
 
-    const senhaValida = await bcrypt.compare(senha, usuario.senha);
+    const hashArmazenado = usuario.senhaHash || usuario.senha;
+    const senhaValida = await bcrypt.compare(senha, hashArmazenado);
     if (!senhaValida) {
       const erro = new Error("Credenciais inválidas.");
       erro.statusCode = 401;
@@ -87,7 +88,16 @@ export const usuarioService = {
     const dadosParaAtualizar = { ...dadosUsuario };
 
     if (dadosParaAtualizar.senha) {
-      dadosParaAtualizar.senha = await bcrypt.hash(dadosParaAtualizar.senha, 10);
+      dadosParaAtualizar.senhaHash = await bcrypt.hash(
+        dadosParaAtualizar.senha,
+        10
+      );
+      delete dadosParaAtualizar.senha;
+    } else if (dadosParaAtualizar.senhaHash) {
+      dadosParaAtualizar.senhaHash = await bcrypt.hash(
+        dadosParaAtualizar.senhaHash,
+        10
+      );
     }
 
     const usuarioAtualizado = await atualizarUsuario(
