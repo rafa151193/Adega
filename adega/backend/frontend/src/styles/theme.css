@@ -1,0 +1,58 @@
+:root {
+  --bg-main: #121212;
+  --bg-surface: #1e1e1e;
+  --bg-surface-elevated: #262626;
+  --border-subtle: #2e2e2e;
+  --accent-gold: #d4af37;
+  --accent-gold-hover: #e2c158;
+  --accent-wine: #800020;
+  --accent-non-alc: #2dd4bf;
+  --accent-promo: #38bdf8;
+  --text-primary: #f5f5f5;
+  --text-secondary: #b3b3b3;
+  --text-muted: #808080;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: "Poppins", "Inter", sans-serif;
+}
+
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 16px; }
+.card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  padding: 10px 16px; font-weight: 600; font-size: 0.92rem; cursor: pointer;
+}
+.btn-primary { background: var(--accent-gold); color: #121212; }
+.btn-primary:hover { background: var(--accent-gold-hover); }
+.btn-secondary { background: transparent; border-color: var(--border-subtle); color: var(--text-primary); }
+.btn-secondary:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+.btn-danger { background: transparent; border-color: rgba(239, 68, 68, 0.4); color: var(--danger); }
+
+.input, .select, .textarea {
+  width: 100%; background: var(--bg-main); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm); color: var(--text-primary); padding: 10px 12px;
+  font-size: 0.95rem; font-family: inherit;
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent-gold); }
+
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.badge-gold { background: rgba(212, 175, 55, 0.16); color: var(--accent-gold); border: 1px solid rgba(212, 175, 55, 0.35); }
+.badge-wine { background: rgba(128, 0, 32, 0.35); color: #ff8fa8; border: 1px solid rgba(128, 0, 32, 0.7); }
+.badge-nonalc { background: rgba(45, 212, 191, 0.14); color: var(--accent-non-alc); border: 1px solid rgba(45, 212, 191, 0.35); }
+.badge-promo { background: rgba(56, 189, 248, 0.15); color: var(--accent-promo); border: 1px solid rgba(56, 189, 248, 0.4); }
