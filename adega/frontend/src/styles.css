@@ -2036,3 +2036,8 @@
   width: 1rem;
   height: 1rem;
 }
+
+.zone-checks label.bloqueada {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

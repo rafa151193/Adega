@@ -5,6 +5,7 @@ import {
   buscarUsuarioPorEmailComSenha,
   criarUsuario,
 } from "../repositories/UsuarioRepository.js";
+import { validarDataNascimento } from "../utils/idade.js";
 
 export async function cadastrarUsuario(dados) {
   if (!dados?.nome || !dados.nome.trim()) {
@@ -25,6 +26,8 @@ export async function cadastrarUsuario(dados) {
     throw erro;
   }
 
+  const dataNascimento = validarDataNascimento(dados.dataNascimento);
+
   const emailNormalizado = dados.email.trim().toLowerCase();
   const existente = await buscarUsuarioPorEmail(emailNormalizado);
   if (existente) {
@@ -39,6 +42,7 @@ export async function cadastrarUsuario(dados) {
     nome: dados.nome.trim(),
     email: emailNormalizado,
     senhaHash,
+    dataNascimento,
     tipo: "cliente",
   });
 }
@@ -83,6 +87,7 @@ export async function fazerLogin(email, senha) {
       nome: usuario.nome,
       email: usuario.email,
       tipo: usuario.tipo,
+      dataNascimento: usuario.dataNascimento,
     },
     token,
   };

@@ -21,6 +21,7 @@ export function DrinkForm({ drink, onClose }: { drink?: Bebida; onClose: () => v
       tipo: text("tipo"),
       preco: Number(text("preco")),
       categoriaBacklog: text("categoriaBacklog") as Bebida["categoriaBacklog"],
+      alcoolica: data.get("alcoolica") === "on",
       emDesconto: data.get("emDesconto") === "on",
       percentualDesconto: Number(text("percentualDesconto")),
       imagemUrl: text("imagemUrl"),
@@ -101,6 +102,14 @@ export function DrinkForm({ drink, onClose }: { drink?: Bebida; onClose: () => v
                 max="100"
                 defaultValue={drink?.percentualDesconto || 0}
               />
+            </label>
+            <label className="check-label">
+              <input
+                type="checkbox"
+                name="alcoolica"
+                defaultChecked={drink ? drink.alcoolica !== false : true}
+              />
+              Bebida alcoólica (restrita a maiores de 18 anos)
             </label>
             <label className="check-label">
               <input type="checkbox" name="emDesconto" defaultChecked={drink?.emDesconto} />

@@ -69,13 +69,13 @@ export function createAdegaApi(base: string, token = "") {
       }),
     login: (email: string, senha: string) =>
       request<Sessao>(base, "/auth/login", { method: "POST", body: { email, senha } }),
-    cadastro: (nome: string, email: string, senha: string) =>
+    cadastro: (nome: string, email: string, senha: string, dataNascimento: string) =>
       request<{ usuario: Usuario; mensagem: string }>(base, "/auth/cadastro", {
         method: "POST",
-        body: { nome, email, senha },
+        body: { nome, email, senha, dataNascimento },
       }),
     usuario: (id: string) => request<Usuario>(base, `/usuarios/${id}`, authenticated),
-    salvarUsuario: (id: string, body: { nome: string; email: string }) =>
+    salvarUsuario: (id: string, body: { nome?: string; email?: string; dataNascimento?: string }) =>
       request<Usuario>(base, `/usuarios/${id}`, { ...authenticated, method: "PUT", body }),
     perfil: () => request<Degustador>(base, "/degustadores/meu-perfil", authenticated),
     salvarPerfil: (

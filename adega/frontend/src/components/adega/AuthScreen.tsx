@@ -21,7 +21,12 @@ export function AuthScreen() {
     setSuccess("");
     try {
       if (register) {
-        const result = await api.cadastro(String(data.get("nome") || ""), email, senha);
+        const result = await api.cadastro(
+          String(data.get("nome") || ""),
+          email,
+          senha,
+          String(data.get("dataNascimento") || ""),
+        );
         setSuccess(result.mensagem + " Entre com seu e-mail e senha.");
         setRegister(false);
       } else {
@@ -95,6 +100,22 @@ export function AuthScreen() {
             <label>
               Nome
               <input name="nome" autoComplete="name" required />
+            </label>
+          )}
+          {register && (
+            <label>
+              Data de nascimento
+              <input
+                name="dataNascimento"
+                type="date"
+                autoComplete="bday"
+                max={new Date().toISOString().slice(0, 10)}
+                min="1900-01-01"
+                required
+              />
+              <small className="muted">
+                Menores de 18 anos não podem colocar bebida alcoólica na prateleira.
+              </small>
             </label>
           )}
           <label>

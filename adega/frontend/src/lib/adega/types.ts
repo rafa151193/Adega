@@ -13,6 +13,7 @@ export interface Bebida {
   mediaNota: number;
   totalAvaliacoes: number;
   descricao?: string;
+  alcoolica?: boolean;
   precoFinal?: number;
   createdAt?: string;
 }
@@ -28,6 +29,7 @@ export type BebidaInput = Pick<
   | "possibilidadesDrinks"
   | "combinacoesComidas"
   | "descricao"
+  | "alcoolica"
 >;
 export interface Usuario {
   id?: string;
@@ -36,6 +38,7 @@ export interface Usuario {
   email: string;
   tipo: "admin" | "cliente";
   ativo?: boolean;
+  dataNascimento?: string;
 }
 export interface Degustador {
   _id: string;

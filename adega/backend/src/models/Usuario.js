@@ -27,6 +27,9 @@ const usuarioSchema = new mongoose.Schema(
       },
       default: "cliente",
     },
+    dataNascimento: {
+      type: Date,
+    },
     ativo: {
       type: Boolean,
       default: true,

@@ -1,4 +1,5 @@
 import { usuarioService } from "../services/usuarioService.js";
+import { validarDataNascimento } from "../utils/idade.js";
 
 export const usuarioController = {
   async listar(req, res) {
@@ -44,6 +45,17 @@ export const usuarioController = {
       if (!ehAdmin) {
         delete dadosAtualizados.tipo;
         delete dadosAtualizados.ativo;
+      }
+
+      if (dadosAtualizados.dataNascimento !== undefined && !ehAdmin) {
+        const atual = await usuarioService.buscarPorId(req.params.id);
+        if (atual.dataNascimento) {
+          delete dadosAtualizados.dataNascimento;
+        } else {
+          dadosAtualizados.dataNascimento = validarDataNascimento(
+            dadosAtualizados.dataNascimento
+          );
+        }
       }
 
       const usuario = await usuarioService.atualizar(

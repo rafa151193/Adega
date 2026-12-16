@@ -6,6 +6,7 @@ import { useAdega } from "./AdegaProvider";
 import { demoPerfil } from "@/lib/adega/demo";
 import { referenciaId, type Comentario } from "@/lib/adega/types";
 import { toast } from "sonner";
+import { calcularIdade } from "@/lib/adega/idade";
 export function ProfileScreen() {
   const { perfil, sessao, demo, api, refreshPerfil, login } = useAdega();
   const profile = demo ? demoPerfil : perfil;
@@ -67,6 +68,23 @@ export function ProfileScreen() {
       setBusy(false);
     }
   }
+  async function saveBirth(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const id = sessao?.usuario.id || sessao?.usuario._id;
+    if (!sessao || !id) return;
+    const nascimento = String(new FormData(e.currentTarget).get("dataNascimento") || "");
+    setBusy(true);
+    try {
+      const usuario = await api.salvarUsuario(id, { dataNascimento: nascimento });
+      login({ ...sessao, usuario: { ...sessao.usuario, ...usuario, id } });
+      toast.success("Data de nascimento salva.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível salvar.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const idade = calcularIdade(sessao?.usuario.dataNascimento);
   return (
     <>
       <section className="page-intro">
@@ -173,6 +191,37 @@ export function ProfileScreen() {
                     </Button>
                   </div>
                 </form>
+                {idade === null ? (
+                  <form onSubmit={saveBirth}>
+                    <div className="form-grid">
+                      <label>
+                        Data de nascimento
+                        <input
+                          name="dataNascimento"
+                          type="date"
+                          min="1900-01-01"
+                          max={new Date().toISOString().slice(0, 10)}
+                          required
+                        />
+                        <small className="muted">
+                          Necessária para colocar bebida alcoólica na prateleira. Só pode ser
+                          informada uma vez.
+                        </small>
+                      </label>
+                    </div>
+                    <div className="form-actions">
+                      <Button disabled={busy}>
+                        <Save />
+                        Salvar data de nascimento
+                      </Button>
+                    </div>
+                  </form>
+                ) : (
+                  <p className="muted">
+                    Idade: {idade} anos
+                    {idade < 18 && " · bebidas alcoólicas não podem ir para a prateleira"}
+                  </p>
+                )}
               </>
             )}
             <h2>Suas contribuições</h2>

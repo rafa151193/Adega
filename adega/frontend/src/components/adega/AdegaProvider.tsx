@@ -8,6 +8,7 @@ import {
   type Sessao,
   type Zona,
 } from "@/lib/adega/types";
+import { ehMaiorDeIdade } from "@/lib/adega/idade";
 import { toast } from "sonner";
 function useAdegaState() {
   const [base, setBase] = useState("");
@@ -83,10 +84,22 @@ function useAdegaState() {
     if (!base || !perfil) return bebida.categoriaBacklog;
     return listaDe(bebida._id) ?? "Aguardo";
   }
+  const maior = ehMaiorDeIdade(sessao?.usuario.dataNascimento);
+  function bloqueioPrateleira(bebida: Bebida | undefined, zona: Zona | null): string | null {
+    if (zona !== "Prateleira" || !bebida || bebida.alcoolica === false || maior) return null;
+    return maior === false
+      ? "Menores de 18 anos não podem colocar bebida alcoólica na prateleira."
+      : "Informe sua data de nascimento na aba Perfil para colocar bebida alcoólica na prateleira.";
+  }
   async function marcarZona(bebidaId: string, zona: Zona | null) {
     if (!sessao) return void toast.error("Entre na sua conta para organizar suas bebidas.");
     if (!perfil)
       return void toast.error("Crie seu perfil de degustador na aba Perfil para usar as listas.");
+    const bloqueio = bloqueioPrateleira(
+      bebidas.find((b) => b._id === bebidaId),
+      zona,
+    );
+    if (bloqueio) return void toast.error(bloqueio);
     const listas = { aguardo: [] as string[], prateleira: [] as string[], lixo: [] as string[] };
     for (const z of Object.keys(chaves) as Zona[])
       listas[chaves[z]] = perfil[chaves[z]].map(referenciaId).filter((id) => id !== bebidaId);
@@ -135,6 +148,7 @@ function useAdegaState() {
     refreshPerfil,
     listaDe,
     zonaDe,
+    bloqueioPrateleira,
     marcarZona,
     connect,
     disconnect,

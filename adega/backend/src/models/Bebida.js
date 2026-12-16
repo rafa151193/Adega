@@ -38,6 +38,10 @@ const bebidaSchema = new mongoose.Schema(
       required: [true, "O preço da bebida é obrigatório."],
       min: [0, "O preço não pode ser negativo."],
     },
+    alcoolica: {
+      type: Boolean,
+      default: true,
+    },
     emDesconto: {
       type: Boolean,
       default: false,

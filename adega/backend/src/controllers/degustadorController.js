@@ -1,5 +1,8 @@
 import { degustadorService } from "../services/degustadorService.js";
 import { buscarDegustadorPorUsuarioId } from "../repositories/DegustadorRepository.js";
+import Bebida from "../models/Bebida.js";
+import { usuarioService } from "../services/usuarioService.js";
+import { ehMaiorDeIdade } from "../utils/idade.js";
 
 export const degustadorController = {
   async listar(req, res) {
@@ -68,6 +71,30 @@ export const degustadorController = {
       const dadosAtualizados = { ...req.body };
       delete dadosAtualizados.usuarioId;
       delete dadosAtualizados.usuario;
+
+      if (!ehAdmin && Array.isArray(dadosAtualizados.prateleira)) {
+        const jaNaPrateleira = new Set(
+          (degustador.prateleira || []).map((item) => (item._id || item).toString())
+        );
+        const novas = dadosAtualizados.prateleira
+          .map((item) => String(item))
+          .filter((id) => !jaNaPrateleira.has(id));
+
+        if (novas.length) {
+          const dono = await usuarioService.buscarPorId(idDono);
+          const alcoolicas = await Bebida.countDocuments({
+            _id: { $in: novas },
+            alcoolica: { $ne: false },
+          });
+          if (alcoolicas > 0 && !ehMaiorDeIdade(dono.dataNascimento)) {
+            return res.status(403).send({
+              erro: dono.dataNascimento
+                ? "Menores de 18 anos não podem colocar bebida alcoólica na prateleira."
+                : "Informe sua data de nascimento para colocar bebida alcoólica na prateleira.",
+            });
+          }
+        }
+      }
 
       const atualizado = await degustadorService.atualizar(
         req.params.id,
